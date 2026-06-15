@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: splitwise-backend
+    env: python
+    buildCommand: pip install -r requirements.txt && python manage.py migrate
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: splitwise-db
+          property: connectionString
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: splitwise-backend.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://splitwise.vercel.app
+      - key: JWT_ACCESS_TOKEN_LIFETIME_MINUTES
+        value: "60"
+      - key: JWT_REFRESH_TOKEN_LIFETIME_DAYS
+        value: "7"
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: splitwise-redis
+          property: connectionString
+
+databases:
+  - name: splitwise-db
+    databaseName: splitwise
+    user: splitwise
+
+services:
+  - type: redis
+    name: splitwise-redis
+    ipAllowList: []
