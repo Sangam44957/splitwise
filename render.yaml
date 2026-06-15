@@ -2,13 +2,18 @@ services:
   - type: web
     name: splitwise-backend
     env: python
-    buildCommand: pip install -r requirements.txt && python manage.py migrate
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
     startCommand: gunicorn config.wsgi:application
     envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
       - key: DATABASE_URL
         fromDatabase:
           name: splitwise-db
           property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS
@@ -25,12 +30,11 @@ services:
           name: splitwise-redis
           property: connectionString
 
+  - type: redis
+    name: splitwise-redis
+    ipAllowList: []
+
 databases:
   - name: splitwise-db
     databaseName: splitwise
     user: splitwise
-
-services:
-  - type: redis
-    name: splitwise-redis
-    ipAllowList: []
